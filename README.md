@@ -25,24 +25,40 @@ with Jupyter started from this directory:
 
 - **`Figure_2_VAR.ipynb`** — main-text VAR figure (panels A, C/D, E).
 - **`VAR_supplement.ipynb`** — supplementary VAR figures S1–S5.
-- **`Figure_3_Neuropixels.ipynb`** — NeuroPixels application figure. Requires the raw
-  NeuroPixels dataset (~39GB, not bundled). Point at your local copy before running:
+- **`Figure_3_Neuropixels.ipynb`** — Neuropixels application figure. Its raw inputs (~39GB, not
+  tracked) are built into `neuropixels/data/` by the Julia scripts in `neuropixels/` (see
+  `neuropixels/README.md`), and are only read when a file in `data/fig3/` is missing. To read
+  them from somewhere else:
 
   ```bash
   export NEUROPIXELS_DATA_ROOT=/path/to/your/neuropixels/functional_connectivity
   ```
 
-Each notebook's own figures and tables are written under `outputs/`:
+## Figure data
+
+Each notebook caches the results of its heavy calculations in `data/<fig>/`, and writes its
+figures (SVG, PDF and PNG) to `plots/<fig>/`, each with a CSV of exactly what it plots:
 
 ```
-outputs/
-├── figures/{var,neuropixels}/
-└── results/{var,neuropixels}/
+data/{fig2,fig2_supp,fig3}/     cached results; the notebooks load these instead of recomputing
+plots/{fig2,fig2_supp,fig3}/    figures + <figure>_<object>.csv source data
 ```
+
+A rerun loads the cached results and only redraws (on a busy 32-core server: about 6, 7 and 31
+minutes for the three notebooks from scratch; 20--30 s each from the cache). With `data/fig3/`
+present, `Figure_3_Neuropixels.ipynb` runs without the raw NeuroPixels data.
+
+To recompute something, delete its file in `data/<fig>/` and rerun the notebook. Each cached file
+has a `.params.json` beside it, and a notebook whose parameters no longer match stops and names
+the file to delete. Changes to the code in `src/` are not detected: after editing it, delete the
+affected files in `data/` by hand.
 
 ## Layout
 
 ```
 src/            shared pipeline code (simulation, feature construction, SFA fitting, sweeps)
-outputs/        figures and result tables written by the notebooks
+data/           cached results of each notebook's heavy calculations
+plots/          figures and their source-data CSVs
+neuropixels/    Julia scripts that build the Neuropixels inputs (neuropixels/data/)
+outputs/        background image for the Neuropixels spatial maps
 ```
