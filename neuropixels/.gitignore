@@ -1,0 +1,7 @@
+LocalPreferences.toml
+.CondaPkg/
+*.log
+data/*
+!data/session_tables/
+!data/qc.json
+!data/qc.csv

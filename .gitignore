@@ -1,8 +1,15 @@
 .venv/
+.superpowers/
+.pytest_cache/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
 /outputs/*
+data/
+neuropixels/regen_test/
+plots/
+docs/
+tests/
 # mouse_cortex_blank.png is a static schematic fixture (not a generated output) used
 # as the background for the Panel D spatial map -- keep it tracked despite the blanket
 # ignore above.
@@ -11,3 +18,4 @@ __pycache__/
 !/outputs/figures/neuropixels/
 /outputs/figures/neuropixels/*
 !/outputs/figures/neuropixels/mouse_cortex_blank.png
+
