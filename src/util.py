@@ -75,14 +75,14 @@ def make_heatmap(C):
     plt.show()
 
 def plot_rho_trace_figure(rho_trace, rho_max, rho0):
-    """Plot the spectral radius trajectory rho(A(t)) against its stability bounds."""
+    """Plot the spectral radius trajectory rho(A_t) against its stability bounds."""
     plt.figure(figsize=(10,4))
-    plt.plot(rho_trace, lw=1.5, label="ρ(A(t)) over time")
+    plt.plot(rho_trace, lw=1.5, label="ρ(A_t) over time")
     plt.axhline(1.0, color="red", ls="--", lw=1, label="stability boundary (ρ=1)")
     plt.axhline(rho_max, color="green", ls="--", lw=1, label="rho max cap")
     plt.axhline(rho0, color="orange", ls="--", lw=1, label="Initial max rho")
     plt.xlabel("time step")
-    plt.ylabel("spectral radius ρ(A(t))")
+    plt.ylabel("spectral radius ρ(A_t)")
     plt.title("Spectral radius trajectory during simulation")
     plt.legend()
     plt.tight_layout()

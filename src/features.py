@@ -56,9 +56,9 @@ def _pairs(N: int):
 def edges_cov_global(X: np.ndarray, win: int) -> np.ndarray:
     """Covariance edges, GLOBAL mean centred — the manuscript's p-SFA recipe.
 
-    smooth( x_i x_j ) - global_mean( x_i x_j ).
+    smooth( x^(i) x^(j) ) - global_mean( x^(i) x^(j) ).
     Differs from a true windowed covariance by the time-varying leak term
-    local_mean(x_i)(t) * local_mean(x_j)(t), which this construction leaves in.
+    local_mean_t(x^(i)) * local_mean_t(x^(j)), which this construction leaves in.
     """
     T, N = X.shape
     prs = _pairs(N)
@@ -69,7 +69,7 @@ def edges_cov_global(X: np.ndarray, win: int) -> np.ndarray:
 
 
 def edges_cov_windowed(X: np.ndarray, win: int) -> np.ndarray:
-    """TRUE windowed covariance: <x_i x_j>_W - <x_i>_W <x_j>_W."""
+    """TRUE windowed covariance: <x^(i) x^(j)>_W - <x^(i)>_W <x^(j)>_W."""
     T, N = X.shape
     prs = _pairs(N)
     m1 = _ma(X, win)
@@ -97,9 +97,9 @@ def edges_corr_global(X: np.ndarray, win: int) -> np.ndarray:
 
 
 def edges_corr_local(X: np.ndarray, win: int) -> np.ndarray:
-    """Windowed Pearson correlation: Cov_ij(t) / sqrt(Var_i(t) Var_j(t)).
+    """Windowed Pearson correlation: Cov_t^(i,j) / sqrt(Var_t^(i) Var_t^(j)).
 
-    Under a shared multiplicative gain x_i(t) = g(t) s_i(t), the g(t)^2 cancels
+    Under a shared multiplicative gain x_t^(i) = g_t s_t^(i), the g_t^2 cancels
     exactly, so any surviving time variation is gain-independent by construction.
 
     No epsilon floor: `Var` is only clipped at zero to prevent an illegal sqrt of

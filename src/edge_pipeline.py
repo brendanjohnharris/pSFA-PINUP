@@ -136,7 +136,7 @@ def run_sfa_pipeline_windowed(
         # --- Nodes ---
         fig, ax = plt.subplots(figsize=(10, 4))
         for i in range(min(N, 8)):
-            ax.plot(t, Z[idx, i], lw=1.0, label=fr"$x_{{{i}}}(t)$")
+            ax.plot(t, Z[idx, i], lw=1.0, label=fr"$x_t^{{({i})}}$")
         ax.set_title(r"\textbf{Z-scored Node Time Series}")
         ax.set_xlabel(r"\textit{Time (samples)}")
         ax.set_ylabel(r"\textit{Amplitude}")
@@ -150,7 +150,7 @@ def run_sfa_pipeline_windowed(
             fig, ax = plt.subplots(figsize=(10, 4))
             for k in range(K_edges):
                 i, j = pairs[k]
-                ax.plot(t, F[idx, k], lw=0.8, label=fr"$x_{{{i}}}x_{{{j}}}$")
+                ax.plot(t, F[idx, k], lw=0.8, label=fr"$x^{{({i})}}x^{{({j})}}$")
             if K_edges <= 12:
                 ax.legend(ncol=3)
             ax.set_title(fr"\textbf{{Edge Time Series}} "
@@ -165,7 +165,7 @@ def run_sfa_pipeline_windowed(
         fig_raw, ax_raw1 = plt.subplots(figsize=(10, 4))
         ax_raw2 = ax_raw1.twinx()
         ax_raw1.plot(tt[::step], d_aligned[::step], color="steelblue", lw=1.5, label=r"TVP $\theta_t$")
-        ax_raw2.plot(tt[::step], y_sfa[::step],     color="orange",    lw=1.2, label=r"SFA raw $y(t)$")
+        ax_raw2.plot(tt[::step], y_sfa[::step],     color="orange",    lw=1.2, label=r"SFA raw $y_k$")
         ax_raw1.set_xlabel(r"\textit{Time (samples)}")
         ax_raw1.set_ylabel(r"TVP $\theta_t$", color="steelblue")
         ax_raw2.set_ylabel(r"SFA output (unit variance)", color="orange")
@@ -387,12 +387,12 @@ def run_sfa_pipeline_edge_weights(
 
             fig, ax = plt.subplots(figsize=(max(5, N * 0.55), max(4, N * 0.5)))
             im = ax.imshow(W_grid, cmap="YlOrRd")
-            plt.colorbar(im, ax=ax, label=r"$|w_k|$")
+            plt.colorbar(im, ax=ax, label=r"$|w^{(i,j)}|$")
             ax.set_xticks(range(N))
             ax.set_xticklabels(labs, rotation=45, ha="right", fontsize=9)
             ax.set_yticks(range(N))
             ax.set_yticklabels(labs, fontsize=9)
-            ax.set_title(r"\textbf{Edge SFA weights} -- slowest component $|w_k|$")
+            ax.set_title(r"\textbf{Edge SFA weights} -- slowest component $|w^{(i,j)}|$")
             if savefig:
                 fig.savefig(f"{save_prefix}_weight_heatmap.pdf", bbox_inches="tight")
 
@@ -407,7 +407,7 @@ def run_sfa_pipeline_edge_weights(
             ax.bar(range(top_n), w0[sort_idx], color="steelblue")
             ax.set_xticks(range(top_n))
             ax.set_xticklabels(edge_labs, rotation=45, ha="right")
-            ax.set_ylabel(r"$|w_k|$ (SFA weight)")
+            ax.set_ylabel(r"$|w^{(i,j)}|$ (SFA weight)")
             ax.set_title(r"\textbf{Top edges by SFA weight} -- slowest component")
             if savefig:
                 fig.savefig(f"{save_prefix}_weight_bar.pdf", bbox_inches="tight")
@@ -441,12 +441,12 @@ def run_sfa_pipeline_edge_weights(
 
                 fig, ax = plt.subplots(figsize=(max(5, N * 0.55), max(4, N * 0.5)))
                 im = ax.imshow(V_grid, cmap="YlOrRd")
-                plt.colorbar(im, ax=ax, label=r"$|v_k|$")
+                plt.colorbar(im, ax=ax, label=r"$|v^{(i,j)}|$")
                 ax.set_xticks(range(N))
                 ax.set_xticklabels(labs, rotation=45, ha="right", fontsize=9)
                 ax.set_yticks(range(N))
                 ax.set_yticklabels(labs, fontsize=9)
-                ax.set_title(r"\textbf{Edge PCA loadings} -- PC1 $|v_k|$")
+                ax.set_title(r"\textbf{Edge PCA loadings} -- PC1 $|v^{(i,j)}|$")
                 if savefig:
                     fig.savefig(f"{save_prefix}_pca_weight_heatmap.pdf", bbox_inches="tight")
 
@@ -458,7 +458,7 @@ def run_sfa_pipeline_edge_weights(
             ax.bar(range(top_n), v0[sort_idx], color="darkorange")
             ax.set_xticks(range(top_n))
             ax.set_xticklabels(edge_labs, rotation=45, ha="right")
-            ax.set_ylabel(r"$|v_k|$ (PCA loading)")
+            ax.set_ylabel(r"$|v^{(i,j)}|$ (PCA loading)")
             ax.set_title(r"\textbf{Top edges by PCA loading} -- PC1")
             if savefig:
                 fig.savefig(f"{save_prefix}_pca_weight_bar.pdf", bbox_inches="tight")

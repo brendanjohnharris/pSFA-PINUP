@@ -36,7 +36,7 @@ def simulate_var_low_rank(
     A_0_is_zero: bool,
 ):
     """
-    Simulate VAR(1) with A(t) = A0 + alpha_eff * theta(t) * u v^T, innovations ~ N(0, Sigma I).
+    Simulate VAR(1) with A_t = A0 + alpha_eff * theta_t * u v^T, innovations ~ N(0, Sigma I).
     Returns: X, d, A0, alpha_eff, rho_trace
     """
     set_seed(seed)
@@ -170,9 +170,9 @@ def simulate_var_based_on_C(
 ):
     """
     Simulate VAR(1) with:
-        A(t) = A0 + theta(t) * C,    where C = alpha_eff * C_base
+        A_t = A0 + theta_t * C,    where C = alpha_eff * C_base
     and we perform a single global scale s on BOTH A0 and C so that
-        max_{t} rho( A0*s + theta(t)*C*s ) <= rho_max.
+        max_{t} rho( A0*s + theta_t*C*s ) <= rho_max.
 
     Returns
     -------
@@ -181,7 +181,7 @@ def simulate_var_based_on_C(
     A0 : (N, N) *after global scaling*
     alpha_eff : float, effective modulation (after global scaling)
     C : (N, N) = alpha_eff * C_base  (after global scaling)
-    rho_trace : (T,) spectral radius of A(t) per time
+    rho_trace : (T,) spectral radius of A_t per time
     """
     set_seed(seed)
 
@@ -202,7 +202,7 @@ def simulate_var_based_on_C(
     C = alpha * C_base
     alpha_eff = alpha  # we will need to adjust alpha so we can control the spectral radius 
 
-    # 4) One-shot GLOBAL scaling to enforce max_t rho(A(t)) <= rho_max
+    # 4) One-shot GLOBAL scaling to enforce max_t rho(A_t) <= rho_max
     #    For a bounded TVP with extrema at ±tvp_amp, the worst case is attained at those points.
     if tvp_amp > 0:
         rho_plus  = spectral_radius(A0 + (+tvp_amp) * C)
@@ -282,9 +282,9 @@ def simulate_var_based_on_C_with_noise__in_TVP(
 ):
     """
     Simulate VAR(1) with:
-        A(t) = A0 + theta(t) * C,  where C = alpha_eff * C_base
+        A_t = A0 + theta_t * C,  where C = alpha_eff * C_base
     and optionally add Gaussian noise to the TVP:
-        theta(t) = sin(2πt / period) + ε_t,  ε_t ~ N(0, tvp_noise_std²)
+        theta_t = sin(2πt / period) + ε_t,  ε_t ~ N(0, tvp_noise_std²)
 
     Returns
     -------
@@ -293,7 +293,7 @@ def simulate_var_based_on_C_with_noise__in_TVP(
     A0 : (N, N) baseline (after scaling)
     alpha_eff : float, effective modulation (after scaling)
     C : (N, N) modulation matrix (after scaling)
-    rho_trace : (T,) spectral radius of A(t) per time step
+    rho_trace : (T,) spectral radius of A_t per time step
     """
     set_seed(seed)
 
@@ -325,7 +325,7 @@ def simulate_var_based_on_C_with_noise__in_TVP(
     C = alpha * C_base
     alpha_eff = alpha
 
-    # 5) Global scaling to enforce max_t rho(A(t)) <= rho_max
+    # 5) Global scaling to enforce max_t rho(A_t) <= rho_max
     if tvp_amp > 0:
         rho_plus = spectral_radius(A0 + (+tvp_amp) * C)
         rho_minus = spectral_radius(A0 + (-tvp_amp) * C)

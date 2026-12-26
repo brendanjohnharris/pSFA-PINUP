@@ -18,14 +18,14 @@ expressed one.
 
 Why this separates the two features. Under a shared gain,
 
-    Var_i(t)   = g(t)^2 var(s_i)
-    Cov_ij(t)  = g(t)^2 cov(s_i, s_j)
+    Var_t^(i)    = g_t^2 var(s^(i))
+    Cov_t^(i,j)  = g_t^2 cov(s^(i), s^(j))
 
 so a covariance edge is degree-2 in amplitude and cannot tell a gain change from
 a coupling change, whereas the gain cancels exactly in the correlation ratio.
 Concretely the covariance edge becomes
 
-    Cov_ij(t) = (1 + gamma theta_t)^2 (c0 + c1 theta_t)
+    Cov_t^(i,j) = (1 + gamma theta_t)^2 (c0 + c1 theta_t)
 
 which carries terms in theta, theta^2 and theta^3. SFA extracts a *linear* projection of the
 features, so it can only track a nonlinear function of the TVP and R^2 falls.
