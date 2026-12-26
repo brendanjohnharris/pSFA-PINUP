@@ -10,7 +10,7 @@ def set_seed(seed: int):
 
 
 def make_driver(T: int, amp: float, period: int, phase: float = 60.0) -> np.ndarray:
-    """Build a sinusoidal driver signal: amp * sin(2*pi*t/period + phase)."""
+    """Build a sinusoidal TVP: amp * sin(2*pi*t/period + phase)."""
     t = np.arange(T, dtype=float)
     return amp * np.sin(2.0 * np.pi * t / float(period) + phase)
 

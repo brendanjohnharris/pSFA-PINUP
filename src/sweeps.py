@@ -41,14 +41,14 @@ CANON = dict(
     N=6,                     # number of nodes
     T=10_000,                # number of samples
     Sigma=0.1,               # innovation (observation) noise variance
-    tvp_amp=1.0,             # a_TVP: driver amplitude
-    tvp_period=2_000,        # P: driver period      -> P/T = 0.5
+    tvp_amp=1.0,             # a_TVP: TVP amplitude
+    tvp_period=2_000,        # P: TVP period      -> P/T = 0.5
     tvp_phase_rad=0.0,       # phase offset
     target_rho0=0.8,         # spectral radius of the baseline A0
     alpha=0.9,               # modulation strength (pre-scaling)
     rho_max=0.8,             # cap on max_t rho(A_t); realised value is 0.95*rho_max
-    A_0_is_zero=False,       # A0 = 0 triggers the d^2 identifiability issue
-    tvp_noise_std=0.0,       # sigma_d: dynamical noise injected into the driver
+    A_0_is_zero=False,       # A0 = 0 triggers the theta^2 identifiability issue
+    tvp_noise_std=0.0,       # sigma_theta: dynamical noise injected into the TVP
     # --- C pattern --------------------------------------------------------
     C_entry_dist="uniform",
     C_dist_scale=1.0,
@@ -196,13 +196,13 @@ def run_point(cfg: dict, seed: int, features=("edges", "nodes"),
 
 
 def null_r2_driverfree(cfg: dict, n_rep: int = 20, seed: int = 0) -> np.ndarray:
-    """Driver-free null: the R^2 floor produced by endogenous slowness alone.
+    """TVP-free null: the R^2 floor produced by endogenous slowness alone.
 
     Simulates the *same* system with a_TVP = 0, so A_t = A0 is constant and the
     process is genuinely stationary. p-SFA is then run as usual and its slowest
-    component is scored against the sinusoid that would have been the driver.
+    component is scored against the sinusoid that would have been the TVP.
 
-    Anything above zero here is p-SFA manufacturing a driver-shaped trajectory
+    Anything above zero here is p-SFA manufacturing a TVP-shaped trajectory
     out of intrinsic autocorrelation. This is the null that matters for the
     spectral-radius sweep, where long-memory dynamics produce slow edge
     plateaus with no TVP present at all.
@@ -218,7 +218,7 @@ def null_r2_driverfree(cfg: dict, n_rep: int = 20, seed: int = 0) -> np.ndarray:
         s = seed * 1000 + k
         X, _, _ = simulate(null_cfg, seed=s)
         res = evaluate(X, np.zeros(cfg["T"]), cfg, features="edges")
-        # Score against the driver this system *would* have had.
+        # Score against the TVP this system *would* have had.
         d_ref = make_driver(cfg["T"], cfg["tvp_amp"], cfg["tvp_period"],
                             phase=cfg["tvp_phase_rad"])
         d_ref = _match_length(d_ref, res["y_sfa"], cfg)
@@ -248,12 +248,12 @@ def _match_length(d_full: np.ndarray, y: np.ndarray, cfg: dict) -> np.ndarray:
 
 def null_r2_circshift(y_sfa: np.ndarray, d_aligned: np.ndarray, n_shift: int,
                       seed: int = 0) -> np.ndarray:
-    """Circular-shift surrogate null. NOT appropriate for a periodic driver.
+    """Circular-shift surrogate null. NOT appropriate for a periodic TVP.
 
     A shifted sinusoid still correlates with the original as cos(2*pi*s/P), so
     this null has a mean R^2 near 0.5 and a 95th percentile near the observed
     value regardless of how good the recovery is. Retained only for reference /
-    for use with aperiodic drivers.
+    for use with aperiodic TVPs.
     """
     T = len(d_aligned)
     rng = np.random.default_rng(seed + 777)
@@ -341,7 +341,7 @@ def run_sweep(param: str,
 def component0_scores(F: np.ndarray, d_aligned: np.ndarray, method: str = "sfa",
                        n_components: int = 5, return_component: bool = False):
     """R^2 (affine-aligned) and |Pearson r| of the first/slowest component
-    against the driver.
+    against the TVP.
 
     method="sfa" -> sksfa.SFA slowest component (component 0).
     method="pca" -> sklearn PCA first component (most variance).
@@ -356,7 +356,7 @@ def component0_scores(F: np.ndarray, d_aligned: np.ndarray, method: str = "sfa",
     component, R^2 from the affine-aligned fit is exactly the squared Pearson
     correlation, so the score is identical whether or not alignment ever
     happens. The raw component is only useful for plotting the recovered
-    signal against the driver, which needs its own `affine_align` call at
+    signal against the TVP, which needs its own `affine_align` call at
     the point of plotting to get a sensibly-scaled line -- not bundled into
     every scoring call here.
     """
@@ -380,7 +380,7 @@ def component0_scores(F: np.ndarray, d_aligned: np.ndarray, method: str = "sfa",
 
 
 def sfa_c0_r2(F: np.ndarray, d_aligned: np.ndarray, n_components: int = 5) -> float:
-    """R^2 of the slowest SFA component against the driver.
+    """R^2 of the slowest SFA component against the TVP.
 
     Mirrors `_c0` in correlation_testing.ipynb so simulation and Neuropixels
     numbers are produced by the same estimator.
@@ -401,7 +401,7 @@ def evaluate_features(X: np.ndarray, d: np.ndarray, cfg: dict,
     names = ALL_FEATURES if names is None else names
     W = cfg["edge_win"]
 
-    # node-level pre-smoothing, applied identically to X and to the driver
+    # node-level pre-smoothing, applied identically to X and to the TVP
     Xn = _ma(X, cfg["node_win"])
     d_sm = _ma(_ma(d, cfg["node_win"]), W)
 
@@ -497,8 +497,8 @@ def summarise(df: pd.DataFrame, param: str, metric: str = "R2_edge") -> pd.DataF
 def lock_window_to_period(ratio: float = 4.0):
     """derive= callable that sets edge_win = P/ratio (odd), as in Fig. 4B.
 
-    Keeps each window a locally quasi-stationary segment of the driver, so the
-    period sweep measures the driver's intrinsic timescale rather than a
+    Keeps each window a locally quasi-stationary segment of the TVP, so the
+    period sweep measures the TVP's intrinsic timescale rather than a
     window artefact.
     """
     def _derive(cfg, value):

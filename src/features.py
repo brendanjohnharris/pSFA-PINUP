@@ -9,7 +9,7 @@ sense for a simulation with no physical sampling rate (see `sw_band_power`).
 
 Every builder returns an array of the same length, T - W + 1, where W is the
 (odd-forced) edge window, so representations are directly comparable and share a
-common aligned driver.
+common aligned TVP.
 
 One identity worth knowing before reading any result:
 
@@ -147,7 +147,7 @@ def sw_band_power(X: np.ndarray, win: int,
     A VAR simulation has no physical sampling rate, so the LFP recipe's literal
     1-4 Hz is meaningless here. `band_frac` preserves the *relative* spectral
     position instead: the default is 1-4 Hz at 125 Hz as a fraction of Nyquist,
-    which places the band well above the driver frequency (1/P per sample),
+    which places the band well above the TVP frequency (1/P per sample),
     exactly as delta sits well above the pupil fluctuation rate in the real data.
     """
     lo, hi = band_frac
@@ -188,7 +188,7 @@ ALL_FEATURES = [
 # against the node block's N and therefore dominates the count as N grows.
 #
 # The two approaches differ in an important way: division removes shared gain
-# *exactly*, at the cost of also removing genuine driver-related variance
+# *exactly*, at the cost of also removing genuine TVP-related variance
 # structure. Concatenation removes nothing and discards nothing -- it can only
 # cancel gain to the extent that a linear projection can.
 

@@ -7,8 +7,8 @@ def check_stability(rho_trace: np.ndarray, rho_max: float, tol: float = 1e-9,
                     strict: bool = False) -> float:
     """Verify max_t rho(A_t) <= rho_max on the realised trajectory.
 
-    The global rescale only checks the driver extremes, which is not sufficient
-    for non-symmetric A0 (rho is not convex in d), so this is the actual check.
+    The global rescale only checks the TVP extremes, which is not sufficient
+    for non-symmetric A0 (rho is not convex in theta), so this is the actual check.
     Warns on violation, or raises if strict. Returns max_t rho(A_t).
     """
     rho_peak = float(np.max(rho_trace))
@@ -36,12 +36,12 @@ def simulate_var_low_rank(
     A_0_is_zero: bool,
 ):
     """
-    Simulate VAR(1) with A(t) = A0 + alpha_eff * d(t) * u v^T, innovations ~ N(0, Sigma I).
+    Simulate VAR(1) with A(t) = A0 + alpha_eff * theta(t) * u v^T, innovations ~ N(0, Sigma I).
     Returns: X, d, A0, alpha_eff, rho_trace
     """
     set_seed(seed)
 
-    # Driver
+    # TVP
     d = make_driver(T, tvp_amp, tvp_period, phase=tvp_phase_rad)
 
     #if A_0 =0, we only inject the TVP (no other lagged dynamics)
@@ -170,14 +170,14 @@ def simulate_var_based_on_C(
 ):
     """
     Simulate VAR(1) with:
-        A(t) = A0 + d(t) * C,    where C = alpha_eff * C_base
+        A(t) = A0 + theta(t) * C,    where C = alpha_eff * C_base
     and we perform a single global scale s on BOTH A0 and C so that
-        max_{t} rho( A0*s + d(t)*C*s ) <= rho_max.
+        max_{t} rho( A0*s + theta(t)*C*s ) <= rho_max.
 
     Returns
     -------
     X : (T, N) simulated time series
-    d : (T,) driver
+    d : (T,) TVP
     A0 : (N, N) *after global scaling*
     alpha_eff : float, effective modulation (after global scaling)
     C : (N, N) = alpha_eff * C_base  (after global scaling)
@@ -185,7 +185,7 @@ def simulate_var_based_on_C(
     """
     set_seed(seed)
 
-    # 1) Driver
+    # 1) TVP
     d = make_driver(T, tvp_amp, tvp_period, phase=tvp_phase_rad)
 
     # 2) Baseline A0 (not scaled yet)
@@ -203,7 +203,7 @@ def simulate_var_based_on_C(
     alpha_eff = alpha  # we will need to adjust alpha so we can control the spectral radius 
 
     # 4) One-shot GLOBAL scaling to enforce max_t rho(A(t)) <= rho_max
-    #    For a bounded driver with extrema at ±tvp_amp, the worst case is attained at those points.
+    #    For a bounded TVP with extrema at ±tvp_amp, the worst case is attained at those points.
     if tvp_amp > 0:
         rho_plus  = spectral_radius(A0 + (+tvp_amp) * C)
         rho_minus = spectral_radius(A0 + (-tvp_amp) * C)
@@ -275,21 +275,21 @@ def simulate_var_based_on_C_with_noise__in_TVP(
     A_0_is_zero: bool,
     C_base: np.ndarray,          # UN-SCALED pattern (from builder)
     safety_margin: float = 0.95, # cushion against numerical slop
-    tvp_noise_std: float = 0.0,  # <--- NEW: std of additive noise on driver
+    tvp_noise_std: float = 0.0,  # <--- NEW: std of additive noise on TVP
     plot_rho_trace: bool = False,
     plot_heatmap: bool = False,
     plot_time_series: bool = False,
 ):
     """
     Simulate VAR(1) with:
-        A(t) = A0 + d(t) * C,  where C = alpha_eff * C_base
-    and optionally add Gaussian noise to the driver:
-        d(t) = sin(2πt / period) + ε_t,  ε_t ~ N(0, tvp_noise_std²)
+        A(t) = A0 + theta(t) * C,  where C = alpha_eff * C_base
+    and optionally add Gaussian noise to the TVP:
+        theta(t) = sin(2πt / period) + ε_t,  ε_t ~ N(0, tvp_noise_std²)
 
     Returns
     -------
     X : (T, N) simulated time series
-    d : (T,) driver (possibly noisy)
+    d : (T,) TVP (possibly noisy)
     A0 : (N, N) baseline (after scaling)
     alpha_eff : float, effective modulation (after scaling)
     C : (N, N) modulation matrix (after scaling)
@@ -297,10 +297,10 @@ def simulate_var_based_on_C_with_noise__in_TVP(
     """
     set_seed(seed)
 
-    # 1) Base driver
+    # 1) Base TVP
     d = make_driver(T, tvp_amp, tvp_period, phase=tvp_phase_rad)
 
-    # 2) Add noise to driver (optional)
+    # 2) Add noise to TVP (optional)
     if tvp_noise_std > 0:
         rng = np.random.default_rng(seed + 999)
         d_noise = rng.normal(0, tvp_noise_std, size=T)

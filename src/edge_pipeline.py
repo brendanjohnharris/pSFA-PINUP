@@ -164,21 +164,21 @@ def run_sfa_pipeline_windowed(
         step = max(1, len(d_aligned) // 6000)
         fig_raw, ax_raw1 = plt.subplots(figsize=(10, 4))
         ax_raw2 = ax_raw1.twinx()
-        ax_raw1.plot(tt[::step], d_aligned[::step], color="steelblue", lw=1.5, label=r"Driver $d(t)$")
+        ax_raw1.plot(tt[::step], d_aligned[::step], color="steelblue", lw=1.5, label=r"TVP $\theta_t$")
         ax_raw2.plot(tt[::step], y_sfa[::step],     color="orange",    lw=1.2, label=r"SFA raw $y(t)$")
         ax_raw1.set_xlabel(r"\textit{Time (samples)}")
-        ax_raw1.set_ylabel(r"Driver $d(t)$", color="steelblue")
+        ax_raw1.set_ylabel(r"TVP $\theta_t$", color="steelblue")
         ax_raw2.set_ylabel(r"SFA output (unit variance)", color="orange")
         lines1, labs1 = ax_raw1.get_legend_handles_labels()
         lines2, labs2 = ax_raw2.get_legend_handles_labels()
         ax_raw1.legend(lines1 + lines2, labs1 + labs2)
-        ax_raw1.set_title(r"\textbf{Unaligned: driver vs SFA raw output}")
+        ax_raw1.set_title(r"\textbf{Unaligned: TVP vs SFA raw output}")
         if savefig: fig_raw.savefig(f"{save_prefix}_unaligned.pdf", bbox_inches="tight")
 
-        # --- Driver and SFA output (affine aligned) ---
+        # --- TVP and SFA output (affine aligned) ---
         fig, ax = plt.subplots(figsize=(10, 4))
-        ax.plot(tt[::step], d_aligned[::step], lw=1.5, label=r"Driver $d(t)$")
-        ax.plot(tt[::step], y_fit[::step], lw=1.2, label=r"SFA output $\hat{d}(t)$")
+        ax.plot(tt[::step], d_aligned[::step], lw=1.5, label=r"TVP $\theta_t$")
+        ax.plot(tt[::step], y_fit[::step], lw=1.2, label=r"SFA output $\hat{\theta}_t$")
         ax.set_title(
             fr"{windowing_mode} | $W_n={node_win}$, $W_e={edge_win}$ | "
             fr"$R^2={R2:.3f}$, $r={rP:.3f}$, $\rho={rS:.3f}$"
@@ -233,7 +233,7 @@ def run_sfa_pipeline_edge_weights(
     of `n_components`, so it's always available to check that component 0 is
     a clear winner over the rest rather than a near-tie. It is NOT a search:
     scoring (R2/rP/rS) is always computed for component 0 only — there is no
-    post-hoc "pick whichever component correlates best with the driver" step,
+    post-hoc "pick whichever component correlates best with the TVP" step,
     since that would be cherry-picking after seeing the answer. The same
     applies to the optional PCA comparison below: PC 0 (top variance) is
     scored, not whichever PC happens to correlate best.
@@ -249,7 +249,7 @@ def run_sfa_pipeline_edge_weights(
     W               : (k, M) weight matrix — W[i, :] = weights for component i
     b               : (k,) bias vector from affine_parameters()
     pairs           : list[(i, j)] or None
-    d_aligned       : (T'',) driver after windowing
+    d_aligned       : (T'',) TVP after windowing
     delta_vals      : (k,) slowness eigenvalues for all k components (diagnostic only)
     components      : single-entry list [{component: 0, y_fit, R2, rP, rS}] — the slowest component
     best_component  : always 0 (kept for return-shape stability; nothing is "best-of-k" here)
@@ -412,14 +412,14 @@ def run_sfa_pipeline_edge_weights(
             if savefig:
                 fig.savefig(f"{save_prefix}_weight_bar.pdf", bbox_inches="tight")
 
-        # (c) Slowest-component alignment vs driver
+        # (c) Slowest-component alignment vs TVP
         c = components[best]
         tt = np.arange(len(d_aligned))
         step = max(1, len(d_aligned) // 6000)
         fig, ax = plt.subplots(figsize=(10, 4))
-        ax.plot(tt[::step], d_aligned[::step], lw=1.5, label=r"Driver $d(t)$")
+        ax.plot(tt[::step], d_aligned[::step], lw=1.5, label=r"TVP $\theta_t$")
         ax.plot(tt[::step], c["y_fit"][::step], lw=1.2,
-                label=fr"Component {best} $\hat{{d}}(t)$")
+                label=fr"Component {best} $\hat{{\theta}}_t$")
         ax.set_title(
             fr"\textbf{{Component {best}}} $|$ "
             fr"$R^2={c['R2']:.3f}$, $r={c['rP']:.3f}$, $\rho={c['rS']:.3f}$"
@@ -465,9 +465,9 @@ def run_sfa_pipeline_edge_weights(
 
             cp = pca_components_list[pca_best]
             fig, ax = plt.subplots(figsize=(10, 4))
-            ax.plot(tt[::step], d_aligned[::step], lw=1.5, label=r"Driver $d(t)$")
+            ax.plot(tt[::step], d_aligned[::step], lw=1.5, label=r"TVP $\theta_t$")
             ax.plot(tt[::step], cp["y_fit"][::step], lw=1.2,
-                    label=fr"PC {pca_best} $\hat{{d}}(t)$")
+                    label=fr"PC {pca_best} $\hat{{\theta}}_t$")
             ax.set_title(
                 fr"\textbf{{PC {pca_best}}} $|$ "
                 fr"$R^2={cp['R2']:.3f}$, $r={cp['rP']:.3f}$, $\rho={cp['rS']:.3f}$"
