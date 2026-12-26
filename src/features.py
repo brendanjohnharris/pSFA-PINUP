@@ -208,16 +208,16 @@ COMPOSITE_FEATURES = ["cov+var", "corr+var", "cov+corr"]
 
 # Display names and a consistent colour per feature, used across every figure.
 FEATURE_LABELS = {
-    "edges-cov":       "covariance, global-mean centred",
-    "edges-cov-win":   "covariance, local-mean centred",
-    "edges-corr-glob": "correlation, global std",
-    "edges-corr":      "correlation, local std",
-    "nodes":           "node amplitude (raw)",
-    "node-var":        "node variance (window)",
-    "node-delta":      "node band power",
-    "cov+var":         "covariance $\\oplus$ node variance",
-    "corr+var":        "correlation $\\oplus$ node variance",
-    "cov+corr":        "covariance $\\oplus$ correlation",
+    "edges-cov":       "Covariance, global-mean centered",
+    "edges-cov-win":   "Covariance, local-mean centered",
+    "edges-corr-glob": "Correlation, global std",
+    "edges-corr":      "Correlation, local std",
+    "nodes":           "Node amplitude (raw)",
+    "node-var":        "Node variance (window)",
+    "node-delta":      "Node band power",
+    "cov+var":         "Covariance $\\oplus$ node variance",
+    "corr+var":        "Correlation $\\oplus$ node variance",
+    "cov+corr":        "Covariance $\\oplus$ correlation",
 }
 
 FEATURE_COLORS = {

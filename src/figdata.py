@@ -20,8 +20,28 @@ from typing import Callable
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib.patheffects import withStroke
 
 ROOT = Path(__file__).resolve().parent.parent
+
+# Shared figure style: the lettering of Fig. 1 at the sizes Network Neuroscience asks for (sans serif,
+# 8 to 14 pt, at most 7 x 10 in). Every figure is drawn at its printed size (figsize in inches) and
+# never rescaled, so font sizes and line widths are the points on the page.
+ONE, FULL = 3.5, 6.85   # width of a single plot, and of a plot that fills the supplement's text width
+STYLE = {
+    "font.family": "sans-serif",
+    "font.sans-serif": ["Arial", "Helvetica", "Liberation Sans", "DejaVu Sans"],
+    "mathtext.fontset": "cm",
+    "font.size": 8, "axes.labelsize": 9, "axes.titlesize": 10, "figure.titlesize": 10,
+    "axes.linewidth": 0.5, "grid.linewidth": 0.4, "lines.linewidth": 1.0, "patch.linewidth": 0.5,
+    "xtick.major.width": 0.5, "ytick.major.width": 0.5, "xtick.minor.width": 0.4, "ytick.minor.width": 0.4,
+    "xtick.major.size": 2.5, "ytick.major.size": 2.5, "xtick.minor.size": 1.5, "ytick.minor.size": 1.5,
+    "xtick.major.pad": 2.5, "ytick.major.pad": 2.5, "axes.labelpad": 2.5, "axes.titlepad": 4,
+    "figure.dpi": 150, "mathtext.cal": "sans", "legend.handlelength": 1.5, "legend.borderaxespad": 0.3,
+}
+PART = dict(fontsize=10.5, fontweight="bold")   # part labels: i), ii), ...
+PSFA = dict(math_fontfamily="custom")           # sets the p of $p$-SFA in Arial italic, as in Fig. 1
+HALO = [withStroke(linewidth=2, foreground="white")]   # keeps text legible where a line crosses it
 
 PAYLOAD_TYPES = {".csv": pd.DataFrame, ".npz": dict, ".json": dict}
 
