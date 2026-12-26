@@ -19,3 +19,5 @@ tests/
 /outputs/figures/neuropixels/*
 !/outputs/figures/neuropixels/mouse_cortex_blank.png
 
+.gitnexus/
+.claude/
