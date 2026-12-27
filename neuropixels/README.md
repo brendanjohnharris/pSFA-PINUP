@@ -39,10 +39,11 @@ Run the scripts in this order, from anywhere (each starts its own Julia):
    plus the average over all layer 1--6 channels in the last column). A probe with no usable
    layer 1--6 channels gets an empty `probe_<id>_<area>.empty.tsv` instead. Sessions already
    complete are skipped, so it can be rerun after an interruption.
-3. **`qc_sessions.jl`** applies the quality-control cuts and writes `data/qc.json` and
-   `data/qc.csv` (one row per session, with the cuts as columns). A session is excluded if its
-   shallowest probe's surface channel is below `DEPTH_CUT = 200` (200 channels = 2 mm of
-   insertion) or its median absolute running speed exceeds `SPEED_CUT = 30` cm/s.
+3. **`qc_sessions.jl`** applies the quality control and writes `data/qc.json` and `data/qc.csv`
+   (one row per session, with the limits as columns). A session is excluded if its VISp probe has
+   no usable LFP. Of the rest, a session is excluded if the surface channel of its shallowest probe
+   (100 channels = 1 mm of insertion) or its median absolute running speed is an outlier: more than
+   1.5 interquartile ranges beyond the quartiles across sessions.
    `Figure_3_Neuropixels.ipynb` reads its exclusions from `data/qc.csv`.
 
 `data/session_tables/` and `data/qc.*` are small and tracked; the per-session folders (about
