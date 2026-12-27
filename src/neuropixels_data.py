@@ -53,6 +53,9 @@ def discover_vis_files(meta: dict, data_dir: Path) -> dict:
     return lfp_files
 
 
+MAX_GAP = 0.1   # s; a longer break between LFP samples is skipped, not interpolated
+
+
 def load_subject_lfp(data_dir: Path, downsample_factor: int = 10,
                       area_filter: list | None = None, strict: bool = False):
     """Area-averaged LFP + pupil area for one subject, downsampled and time-aligned.
@@ -64,6 +67,9 @@ def load_subject_lfp(data_dir: Path, downsample_factor: int = 10,
     area_filter=<list>, strict=False: use whichever areas in the list are present,
         minimum 2 areas, else return None (use when subjects may contribute partial
         area-pairs, e.g. the spatial map).
+
+    Times at which any used probe has a gap longer than MAX_GAP are left out for every
+    area and the pupil (771990200 has 62 s without VISp samples).
 
     Returns (X_ds, d_pupil, t_ds, areas) where X_ds is (T, len(areas)), areas is in
     area_filter order when area_filter is given, else discovery order.
@@ -104,6 +110,9 @@ def load_subject_lfp(data_dir: Path, downsample_factor: int = 10,
     t_end = min(v[-1] for v in area_times.values())
     t_ref = area_times[areas[0]]
     mask = (t_ref >= t_start) & (t_ref <= t_end)
+    for t in area_times.values():
+        for g in np.flatnonzero(np.diff(t) > MAX_GAP):
+            mask &= (t_ref <= t[g]) | (t_ref >= t[g + 1])
     t_lfp = t_ref[mask]
     T_ref = int(mask.sum())
     N = len(areas)
