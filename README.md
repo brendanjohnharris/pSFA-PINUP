@@ -6,7 +6,7 @@ The overarching aim of the project is to infer latent sources of **non-stationar
 
 We first study this problem in controlled **time-varying vector autoregressive (VAR) systems**, where the latent source of non-stationarity is known and recovery can be quantified directly. These simulations are used to characterise when different representations of the observed system — including node- and edge-level statistics — contain sufficient information to recover the underlying time-varying parameter.
 
-We then test the approach on neural recordings from the **Allen Brain Observatory Neuropixels Visual Coding dataset**. Here, the goal is to infer spontaneous arousal-linked non-stationarity from multivariate visual-cortical LFP activity alone, and subsequently compare the inferred latent trajectory with pupil diameter as an independent physiological proxy for arousal.
+We then test the approach on neural recordings from the **Allen Brain Observatory Neuropixels Visual Coding dataset**. Here, the goal is to infer spontaneous arousal-linked non-stationarity from multivariate visual-cortical LFP activity alone, and subsequently compare the inferred latent trajectory with pupil area as an independent physiological proxy for arousal.
 
 This repository contains the code used to generate the main VAR and Neuropixels figures, supplementary analyses, and associated result tables.
 
@@ -24,11 +24,11 @@ All three notebooks live at the repo root, next to `src/`, and can be opened and
 with Jupyter started from this directory:
 
 - **`Figure_2_VAR.ipynb`** — main-text VAR figure (panels A, C/D, E).
-- **`VAR_supplement.ipynb`** — supplementary VAR figures S1–S5.
-- **`Figure_3_Neuropixels.ipynb`** — Neuropixels application figure. Its raw inputs (~39GB, not
-  tracked) are built into `neuropixels/data/` by the Julia scripts in `neuropixels/` (see
-  `neuropixels/README.md`), and are only read when a file in `data/fig3/` is missing. To read
-  them from somewhere else:
+- **`VAR_supplement.ipynb`** — supplementary VAR figures (Figs S1–S6).
+- **`Figure_3_Neuropixels.ipynb`** — Neuropixels application figure and its supplementary figures
+  (Figs S7–S11). Its raw inputs (~39GB, not tracked) are built into `neuropixels/data/` by the
+  Julia scripts in `neuropixels/` (see `neuropixels/README.md`), and are only read when a file in
+  `data/fig3/` is missing. To read them from somewhere else:
 
   ```bash
   export NEUROPIXELS_DATA_ROOT=/path/to/your/neuropixels/functional_connectivity
@@ -59,6 +59,6 @@ affected files in `data/` by hand.
 src/            shared pipeline code (simulation, feature construction, SFA fitting, sweeps)
 data/           cached results of each notebook's heavy calculations
 plots/          figures and their source-data CSVs
-neuropixels/    Julia scripts that build the Neuropixels inputs (neuropixels/data/)
-outputs/        background image for the Neuropixels spatial maps
+neuropixels/    Julia scripts that build the Neuropixels inputs (neuropixels/data/), and the
+                cortex outlines for the spatial maps (visual_cortex.svg)
 ```

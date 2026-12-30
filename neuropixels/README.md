@@ -4,6 +4,9 @@ Julia scripts that build the inputs to `Figure_3_Neuropixels.ipynb` from the All
 [Visual Coding NeuroPixels](https://portal.brain-map.org/circuits-behavior/visual-coding-neuropixels)
 dataset. Everything is written to `neuropixels/data/`, which the notebook reads.
 
+`visual_cortex.svg`, from AllenNeuropixelsBase.jl, holds the outlines of the visual areas for the
+notebook's spatial maps.
+
 ## Setup
 
 1. Install Julia 1.12 (`juliaup add 1.12`).

@@ -5,19 +5,11 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 /outputs/*
-data/
+/data/
 neuropixels/regen_test/
 plots/
 docs/
 tests/
-# visual_cortex.svg (from AllenNeuropixelsBase.jl) is not a generated output: it holds the
-# area outlines for the Panel D spatial map -- keep it tracked despite the blanket
-# ignore above.
-!/outputs/figures/
-/outputs/figures/*
-!/outputs/figures/neuropixels/
-/outputs/figures/neuropixels/*
-!/outputs/figures/neuropixels/visual_cortex.svg
 
 .gitnexus/
 .claude/
